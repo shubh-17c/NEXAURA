@@ -1,5 +1,5 @@
 # NEXAURA
-
+  
 oal - to achieve perfect speaking skills and also to make sure communication is flawless
 
 1) first and most important... To translate complex and confusing words into simple words which even a baby can understand ****
