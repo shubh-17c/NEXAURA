@@ -5,15 +5,34 @@ const path = require('path');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
+const fs = require('fs');
 const app = express();
-const db = require('./db');
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'univo-dev-secret-change-me';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const DATA_FILE = path.join(__dirname, 'data.json');
+function loadData() {
+  try {
+    if (fs.existsSync(DATA_FILE)) {
+      const d = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+      return { users: d.users || [], chats: d.chats || {}, userIdCounter: d.userIdCounter || 1 };
+    }
+  } catch(e){ console.error('loadData error', e.message); }
+  return { users: [], chats: {}, userIdCounter: 1 };
+}
+function saveData() {
+  try { fs.writeFileSync(DATA_FILE, JSON.stringify({ users, chats, userIdCounter }, null, 2)); } catch(e){ console.error('saveData error', e.message); }
+}
+const _loaded = loadData();
 
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// --- Persistent stores (JSON file - survives restarts) ---
+const users = _loaded.users; // { id, name, email, passwordHash, language, createdAt }
+const chats = _loaded.chats; // userId -> [{ id, title, messages: [{role, content, timestamp}], createdAt }]
+let userIdCounter = _loaded.userIdCounter;
 
 // Helpers
 function authMiddleware(req, res, next) {
@@ -30,116 +49,83 @@ function authMiddleware(req, res, next) {
 
 // --- Auth ---
 app.post('/api/auth/register', async (req, res) => {
-  try {
-    const { name, email, password, language } = req.body;
-    if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
-    const existing = await db.findUserByEmail(email);
-    if (existing) return res.status(409).json({ error: 'Email already registered' });
-    const passwordHash = await bcrypt.hash(password, 10);
-    const user = await db.createUser({ name: name || email.split('@')[0], email, passwordHash, language: language || 'en' });
-    const token = jwt.sign({ id: user.id, email: user.email, name: user.name, language: user.language }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email, language: user.language } });
-  } catch (e) {
-    console.error('register error', e.message);
-    res.status(500).json({ error: 'Registration failed', detail: e.message });
-  }
+  const { name, email, password, language } = req.body;
+  if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
+  if (users.find(u => u.email === email)) return res.status(409).json({ error: 'Email already registered' });
+  const passwordHash = await bcrypt.hash(password, 10);
+  const user = { id: String(userIdCounter++), name: name || email.split('@')[0], email, passwordHash, language: language || 'en', createdAt: new Date().toISOString() };
+  users.push(user);
+  chats[user.id] = [];
+  saveData();
+  const token = jwt.sign({ id: user.id, email: user.email, name: user.name, language: user.language }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: { id: user.id, name: user.name, email: user.email, language: user.language } });
 });
 
 app.post('/api/auth/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const user = await db.findUserByEmail(email);
-    if (!user) return res.status(401).json({ error: 'Invalid credentials' });
-    const ok = await bcrypt.compare(password, user.passwordHash);
-    if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
-    const token = jwt.sign({ id: user.id, email: user.email, name: user.name, language: user.language }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user.id, name: user.name, email: user.email, language: user.language } });
-  } catch (e) {
-    console.error('login error', e.message);
-    res.status(500).json({ error: 'Login failed', detail: e.message });
-  }
+  const { email, password } = req.body;
+  const user = users.find(u => u.email === email);
+  if (!user) return res.status(401).json({ error: 'Invalid credentials' });
+  const ok = await bcrypt.compare(password, user.passwordHash);
+  if (!ok) return res.status(401).json({ error: 'Invalid credentials' });
+  const token = jwt.sign({ id: user.id, email: user.email, name: user.name, language: user.language }, JWT_SECRET, { expiresIn: '7d' });
+  res.json({ token, user: { id: user.id, name: user.name, email: user.email, language: user.language } });
 });
 
-app.get('/api/auth/me', authMiddleware, async (req, res) => {
-  try {
-    const user = await db.findUserById(req.user.id);
-    if (!user) return res.status(404).json({ error: 'Not found' });
-    res.json({ id: user.id, name: user.name, email: user.email, language: user.language });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.get('/api/auth/me', authMiddleware, (req, res) => {
+  const user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  res.json({ id: user.id, name: user.name, email: user.email, language: user.language });
 });
 
-app.put('/api/user/language', authMiddleware, async (req, res) => {
-  try {
-    const user = await db.updateUserLanguage(req.user.id, req.body.language || 'en');
-    if (!user) return res.status(404).json({ error: 'Not found' });
-    res.json({ language: user.language });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.put('/api/user/language', authMiddleware, (req, res) => {
+  const user = users.find(u => u.id === req.user.id);
+  if (!user) return res.status(404).json({ error: 'Not found' });
+  user.language = req.body.language || 'en';
+  saveData();
+  res.json({ language: user.language });
 });
 
 // --- Chats ---
-app.get('/api/chats', authMiddleware, async (req, res) => {
-  try {
-    res.json(await db.getChats(req.user.id));
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.get('/api/chats', authMiddleware, (req, res) => {
+  res.json(chats[req.user.id] || []);
 });
 
-app.post('/api/chats', authMiddleware, async (req, res) => {
-  try {
-    const chat = await db.createChat(req.user.id, req.body.title || 'New conversation');
-    res.json(chat);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.post('/api/chats', authMiddleware, (req, res) => {
+  const list = chats[req.user.id] || (chats[req.user.id] = []);
+  const chat = { id: Date.now().toString(), title: req.body.title || 'New conversation', messages: [], createdAt: new Date().toISOString() };
+  list.unshift(chat);
+  saveData();
+  res.json(chat);
 });
 
-app.get('/api/chats/:id', authMiddleware, async (req, res) => {
-  try {
-    const chat = await db.getChat(req.user.id, req.params.id);
-    if (!chat) return res.status(404).json({ error: 'Not found' });
-    res.json(chat);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.get('/api/chats/:id', authMiddleware, (req, res) => {
+  const chat = (chats[req.user.id] || []).find(c => c.id === req.params.id);
+  if (!chat) return res.status(404).json({ error: 'Not found' });
+  res.json(chat);
 });
 
-app.post('/api/chats/:id/messages', authMiddleware, async (req, res) => {
-  try {
-    const chat = await db.getChat(req.user.id, req.params.id);
-    if (!chat) return res.status(404).json({ error: 'Not found' });
-    chat.messages.push(req.body);
-    if (chat.messages.length === 1 && req.body.role === 'user') {
-      chat.title = req.body.content.slice(0, 40);
-    }
-    await db.updateChat(req.user.id, req.params.id, { messages: chat.messages, title: chat.title });
-    res.json(chat);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
+app.post('/api/chats/:id/messages', authMiddleware, (req, res) => {
+  const chat = (chats[req.user.id] || []).find(c => c.id === req.params.id);
+  if (!chat) return res.status(404).json({ error: 'Not found' });
+  chat.messages.push(req.body);
+  if (chat.messages.length === 1 && req.body.role === 'user') {
+    chat.title = req.body.content.slice(0, 40);
   }
+  saveData();
+  res.json(chat);
 });
 
-app.delete('/api/chats/:id', authMiddleware, async (req, res) => {
-  try {
-    await db.deleteChat(req.user.id, req.params.id);
-    res.json({ ok: true });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.delete('/api/chats/:id', authMiddleware, (req, res) => {
+  chats[req.user.id] = (chats[req.user.id] || []).filter(c => c.id !== req.params.id);
+  saveData();
+  res.json({ ok: true });
 });
-app.put('/api/chats/:id', authMiddleware, async (req, res) => {
-  try {
-    const chat = await db.getChat(req.user.id, req.params.id);
-    if (!chat) return res.status(404).json({ error: 'Not found' });
-    const updated = await db.updateChat(req.user.id, req.params.id, req.body.title ? { title: req.body.title.slice(0, 60) } : {});
-    res.json(updated || chat);
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
+app.put('/api/chats/:id', authMiddleware, (req, res) => {
+  const chat = (chats[req.user.id] || []).find(c => c.id === req.params.id);
+  if (!chat) return res.status(404).json({ error: 'Not found' });
+  if (req.body.title) chat.title = req.body.title.slice(0,60);
+  saveData();
+  res.json(chat);
 });
 
 // --- Gemini proxy ---
@@ -219,8 +205,4 @@ app.use((req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-const storageLabel = db.useSupabase ? 'Supabase (free Postgres)' : 'local data.json fallback';
-app.listen(PORT, () => {
-  console.log(`Univo server running on http://localhost:${PORT}`);
-  console.log(`Storage: ${storageLabel} ${GEMINI_API_KEY ? '· Gemini enabled' : '· mock mode (set GEMINI_API_KEY)'}`);
-});
+app.listen(PORT, () => console.log(`Univo server running on http://localhost:${PORT} ${GEMINI_API_KEY ? '(Gemini enabled)' : '(mock mode - set GEMINI_API_KEY)'}`));
