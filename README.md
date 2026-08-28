@@ -1,27 +1,98 @@
-# NEXAURA
+# 🌌 NEXAURA — Univo
 
-oal - to achieve perfect speaking skills and also to make sure communication is flawless
+> **Spoken flawlessly. Understood first time. Inclusive for everyone.**
 
-1) first and most important... To translate complex and confusing words into simple words which even a baby can understand ****
+NexAura (Univo) is an **inclusive communication coach** that turns complex, confusing language into clear, simple, accessible words — so anyone can speak, learn, and connect without barriers.
 
-2)Points maker.... To make speeches and long sentences into simple points which can be refered by people on the go
+<p align="center">
+  <img src="assets/landing.png" alt="NexAura landing page hero" width="780"/>
+</p>
 
-3)hearing assistance mode... one of the key topics *)speech to text conversation
-*)Live captions(bit hard i think we see)
-*)meeting summary
+---
 
-4)AI VOICE ASSISTANT... ONE of the Important matters
-*) Like features explaining and speaking skills
-   -)ex: Explain this document to a 10 year old
-            Tell important points as well as text to speech
+## ✨ Why NexAura?
 
-5)AI DETECTION... connected to 4)...
+We believe everyone deserves to be understood the **first time**. Whether it's tackling jargon, following a fast meeting, or breaking language barriers, NexAura adapts to *you* — not the other way around.
 
- if a person cant understand a certain thing then it gives extra focus into making it more simplier
+<p align="center">
+  <img src="assets/features.png" alt="NexAura feature tiles" width="400"/>
+  <img src="assets/features-2.png" alt="NexAura feature tiles (2)" width="400"/>
+</p>
 
-6)VERY IMPORTANT)... LANGUAGE TRANSLATION
- makes it default language as per user choice
- also translate speech paragraph and stuff into people respective langauges
+---
 
-7) MVP addition Very Important
- Make accounts for people and also store past chats and maybe(personalise according to a user..)
+## 🧩 Core Modes
+
+| Mode | What it does |
+|------|--------------|
+| 🪄 **Simplify** | Translates complex/confusing words into baby-simple language — even a child gets it |
+| 📌 **Points Maker** | Turns long speeches & paragraphs into crisp, scannable bullet points for on-the-go |
+| 🦻 **Hearing Assistance** | Speech-to-text, live captions, and auto meeting summaries |
+| 🎙️ **AI Voice Assistant** | "Explain this to a 10-year-old" + reads it aloud (TTS) |
+| 🧠 **AI Detection (Adaptive)** | Detects confusion ("huh?") and re-explains *even simpler*, with analogies |
+| 🌍 **Language Translation** | Sets your default language and translates speech/paragraphs instantly |
+| 👤 **Accounts & History** | Sign up, save chats, personalise your coach |
+
+---
+
+## 🔐 Accounts & Persistence
+
+Create an account to save your chats, set a default language, and personalise your coach. User data is stored in a **free Supabase (Postgres) database** — with a local `data.json` fallback so the demo runs anywhere.
+
+<p align="center">
+  <img src="assets/account-screen.png" alt="Create account screen" width="400"/>
+  <img src="assets/account-screen-2.png" alt="Create account screen (2)" width="400"/>
+</p>
+
+---
+
+## 🚀 Getting Started
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment (.env)
+#    GEMINI_API_KEY  — for live AI responses
+#    SUPABASE_URL / SUPABASE_ANON_KEY — (optional) for free Postgres storage
+
+# 3. Run
+npm start
+```
+
+Then open **http://localhost:3000**.
+
+### Storage setup (Supabase)
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Run `supabase-schema.sql` in the SQL Editor.
+3. Add `SUPABASE_URL` + `SUPABASE_ANON_KEY` to `.env`.
+4. Restart the server — it logs `Storage: Supabase (free Postgres)`.
+
+---
+
+## 📁 Project Structure
+
+```
+├── server.js            # Express server & API routes
+├── db.js                # Storage layer (Supabase / data.json fallback)
+├── data.json            # Local fallback store (gitignored)
+├── supabase-schema.sql  # Supabase table definitions
+├── public/
+│   ├── index.html       # Frontend UI
+│   └── app.js           # Frontend logic
+└── assets/              # README screenshots
+```
+
+---
+
+## 🛠️ Built With
+
+- **Node.js + Express** — backend API
+- **Google Gemini API** — AI coach (with mock fallback)
+- **Supabase (Postgres)** — free cloud database
+- **Tailwind CSS** — UI
+- **JWT + bcrypt** — auth & password hashing
+
+---
+
+<p align="center">Made with 💜 for the hackathon — <b>inclusive life, for everyone</b></p>
