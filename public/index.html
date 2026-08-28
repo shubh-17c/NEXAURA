@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Univo — Inclusive Communication, For Everyone</title>
+<meta name="description" content="Univo helps you speak clearly, simply, and inclusively. Simplify complex words, make points, get live captions, meeting summaries, voice explanations & translations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { outfit: ['Outfit','sans-serif'], fraunces: ['Fraunces','serif'], inter: ['Inter','sans-serif'] },
+      animation: { float: 'float 6s ease-in-out infinite', pulseSlow: 'pulse 4s ease-in-out infinite' }
+    }
+  }
+}
+</script>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+*{scroll-behavior:smooth}
+body{background:#070A14;color:#E8ECF6;overflow-x:hidden}
+.glow-orb{filter:blur(60px);opacity:0.55}
+.glass{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)}
+.gradient-text{background:linear-gradient(100deg,#8B7CFF 15%,#FF7AC1 45%,#FFC36A 85%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(20px,-18px) scale(1.05)}100%{transform:translate(0,0) scale(1)}}
+.reveal{opacity:0;transform:translateY(26px);transition:all .7s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+.card-hover{transition:all .35s ease}
+.card-hover:hover{transform:translateY(-6px);border-color:rgba(139,124,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.shimmer{position:relative;overflow:hidden}
+.shimmer::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);transform:translateX(-100%);animation:shimmer 3.2s infinite}
+@keyframes shimmer{100%{transform:translateX(100%)}}
+</style>
+</head>
+<body class="font-outfit antialiased selection:bg-[#8B7CFF]/30">
+
+<!-- BG -->
+<div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+  <div class="absolute inset-0 bg-[#070A14]"></div>
+  <div class="absolute -top-[30%] -left-[18%] w-[70%] h-[85%] rounded-full glow-orb" style="background:radial-gradient(ellipse at center, #6D5CFF 0%, transparent 65%); animation:drift 14s ease-in-out infinite"></div>
+  <div class="absolute top-[10%] -right-[18%] w-[66%] h-[72%] rounded-full glow-orb" style="background:radial-gradient(ellipse at center, #FF4D9E 0%, transparent 62%); animation:drift 18s ease-in-out infinite reverse"></div>
+  <div class="absolute bottom-[-18%] left-[22%] w-[68%] h-[58%] rounded-full glow-orb" style="background:radial-gradient(ellipse at center, #FFB84C 0%, transparent 70%); animation:drift 16s ease-in-out infinite"></div>
+  <div class="absolute inset-0 opacity-[0.04]" style="background-image:radial-gradient(white 1px, transparent 1px); background-size:22px 22px"></div>
+</div>
+
+<!-- NAV -->
+<nav class="sticky top-0 z-50">
+  <div class="max-w-[1280px] mx-auto px-6 py-4">
+    <div class="glass rounded-full px-4 md:px-6 py-3 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-xl grid place-items-center font-black text-white" style="background:linear-gradient(135deg,#8B7CFF,#FF7AC1)">U</span>
+        <span class="font-extrabold tracking-tight text-[22px]">univo<span class="font-light opacity-60">.</span></span>
+        <span class="hidden md:inline text-xs tracking-[0.18em] uppercase opacity-50 ml-1 border-l border-white/10 pl-3">Inclusive Communication</span>
+      </a>
+      <div class="hidden lg:flex items-center gap-7 text-sm opacity-80">
+        <a href="#features" class="hover:opacity-100">Features</a>
+        <a href="#how" class="hover:opacity-100">How it works</a>
+        <a href="#access" class="hover:opacity-100">Accessibility</a>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="langSelect" class="hidden md:block bg-white/5 border border-white/10 rounded-full px-3 py-2 text-sm outline-none">
+          <option value="en" class="text-black">English</option>
+          <option value="es" class="text-black">Español</option>
+          <option value="fr" class="text-black">Français</option>
+          <option value="hi" class="text-black">हिन्दी</option>
+          <option value="de" class="text-black">Deutsch</option>
+          <option value="ar" class="text-black">العربية</option>
+          <option value="ja" class="text-black">日本語</option>
+        </select>
+        <button id="signInBtn" class="hidden md:inline text-sm px-4 py-2 rounded-full hover:bg-white/5">Sign in</button>
+        <button id="getStartedBtn" class="bg-white text-[#0A0E1E] font-semibold px-5 py-2.5 rounded-full text-sm hover:scale-[1.02] transition">Get started free →</button>
+        <button id="mobileMenu" class="lg:hidden w-10 h-10 grid place-items-center rounded-full bg-white/5 border border-white/10"><i class="ri-menu-line"></i></button>
+      </div>
+    </div>
+    <div id="mobileNav" class="hidden lg:hidden mt-3 glass rounded-2xl p-4 flex-col gap-3">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#access">Accessibility</a>
+      <select id="langSelectM" class="bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm"><option value="en">English</option><option value="es">Español</option></select>
+      <button class="openAuth bg-white text-black rounded-full py-2 font-semibold">Sign in</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="max-w-[1280px] mx-auto px-6 pt-6 md:pt-10 pb-8">
+  <div class="grid lg:grid-cols-[1.05fr_.95fr] gap-8 items-center">
+    <div class="reveal in">
+      <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-3 py-1.5 text-xs tracking-wide">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> NEW — Voice + Live Captions + Meeting Summary
+        <span class="hidden sm:inline opacity-60">· Built for inclusive life</span>
+      </div>
+      <h1 class="font-fraunces font-bold leading-[0.95] tracking-tight mt-5 text-[42px] md:text-[64px] lg:text-[74px]">
+        Communication<br>
+        <span class="gradient-text">that includes</span><br>
+        everyone.
+      </h1>
+      <p class="text-[18px] md:text-[19px] leading-relaxed opacity-70 mt-5 max-w-[560px] font-inter">
+        Univo is your inclusive speaking coach. Turn complex words into baby-simple language, make speeches into scannable points, get live captions, meeting summaries — plus voice explanations in your language.
+      </p>
+      <div class="flex flex-wrap gap-3 mt-7">
+        <button id="heroStart" class="shimmer bg-white text-[#0B0F1F] font-bold px-7 py-3.5 rounded-full flex items-center gap-2 hover:scale-[1.02] transition">
+          <i class="ri-sparkling-2-fill text-[#8B7CFF]"></i> Start speaking flawlessly
+        </button>
+        <button id="heroDemo" class="glass px-6 py-3.5 rounded-full font-semibold flex items-center gap-2 hover:bg-white/10 transition"><i class="ri-play-circle-line"></i> Watch 30s demo</button>
+      </div>
+      <div class="flex items-center gap-6 mt-8 text-sm">
+        <div class="flex -space-x-2"><img src="https://i.pravatar.cc/100?img=5" class="w-8 h-8 rounded-full border-2 border-[#070A14]"><img src="https://i.pravatar.cc/100?img=8" class="w-8 h-8 rounded-full border-2 border-[#070A14]"><img src="https://i.pravatar.cc/100?img=11" class="w-8 h-8 rounded-full border-2 border-[#070A14]"></div>
+        <div class="opacity-70 leading-tight">Trusted by students, teachers & teams<br><span class="opacity-100 font-semibold">4.9/5 · 12k+ conversations simplified</span></div>
+      </div>
+    </div>
+
+    <!-- Visual -->
+    <div class="relative lg:h-[560px] reveal in" style="transition-delay:.12s">
+      <!-- floating chat card -->
+      <div class="relative mx-auto w-full max-w-[520px]">
+        <div class="absolute -top-6 -left-6 w-28 h-28 rounded-3xl opacity-60 blur-2xl" style="background:linear-gradient(135deg,#8B7CFF,#FF7AC1)"></div>
+        <div class="absolute -bottom-8 -right-6 w-36 h-36 rounded-3xl opacity-50 blur-2xl" style="background:linear-gradient(135deg,#FFB84C,#FF4D9E)"></div>
+
+        <div class="glass rounded-[28px] p-4 md:p-5 shadow-[0_30px_80px_rgba(0,0,0,.5)]" style="animation:float 6s ease-in-out infinite">
+          <!-- window chrome -->
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-red-400"></span><span class="w-3 h-3 rounded-full bg-yellow-400"></span><span class="w-3 h-3 rounded-full bg-green-400"></span></div>
+            <div class="text-xs opacity-60 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Univo listening…</div>
+            <div class="w-8 h-8 rounded-full grid place-items-center bg-white text-black"><i class="ri-mic-fill"></i></div>
+          </div>
+
+          <!-- caption bar -->
+          <div class="bg-white text-[#0B0F1F] rounded-2xl p-4 mb-3">
+            <div class="text-[11px] tracking-widest uppercase opacity-50 font-semibold">Live captions</div>
+            <p class="font-medium leading-snug mt-1">“So basically, photosynthesis is how plants make food using sunlight…”</p>
+            <div class="mt-2 flex gap-2 text-[11px]"><span class="bg-black text-white px-2 py-1 rounded-full">EN → Simple</span><span class="bg-[#8B7CFF] text-white px-2 py-1 rounded-full">Explained to 10 yr old ✓</span></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-gradient-to-br from-[#8B7CFF] to-[#6D5CFF] rounded-2xl p-4 text-white">
+              <div class="w-9 h-9 rounded-xl bg-white/15 grid place-items-center"><i class="ri-quill-pen-line"></i></div>
+              <div class="font-bold mt-3 leading-tight">Simplify anything</div>
+              <div class="text-sm opacity-80 leading-tight">“Ubiquitous” → “found everywhere”</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 text-[#0B0F1F]">
+              <div class="w-9 h-9 rounded-xl bg-black text-white grid place-items-center"><i class="ri-list-check"></i></div>
+              <div class="font-bold mt-3 leading-tight">Points maker</div>
+              <ul class="text-sm opacity-70 leading-tight list-disc ml-4 mt-1"><li>3 bullets</li><li>scannable</li><li>on the go</li></ul>
+            </div>
+          </div>
+
+          <div class="mt-3 bg-[#10152B] border border-white/5 rounded-2xl p-3 flex items-center gap-3">
+            <button class="w-11 h-11 rounded-full bg-white text-black grid place-items-center shrink-0"><i class="ri-play-fill text-xl"></i></button>
+            <div class="flex-1">
+              <div class="text-xs opacity-60">AI Voice — Explain like I'm 10</div>
+              <div class="h-1.5 bg-white/10 rounded-full mt-1.5 overflow-hidden"><div class="h-full w-[62%] bg-white rounded-full"></div></div>
+            </div>
+            <span class="text-xs opacity-60">0:42</span>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between text-xs opacity-60">
+            <span class="flex items-center gap-1"><i class="ri-translate"></i> Auto-translate to your language</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Adaptive — makes it simpler if you're stuck</span>
+          </div>
+        </div>
+
+        <!-- small floating pills -->
+        <div class="absolute -right-2 top-[18%] glass rounded-full px-3 py-2 text-xs font-semibold flex items-center gap-2 shadow-lg" style="animation:float 6.8s ease-in-out infinite"><span class="w-6 h-6 rounded-full bg-emerald-400 grid place-items-center text-black"><i class="ri-check-line"></i></span> Flawless speaking</div>
+        <div class="absolute -left-3 bottom-[14%] glass rounded-full px-3 py-2 text-xs font-semibold flex items-center gap-2" style="animation:float 5.8s ease-in-out infinite reverse"><i class="ri-closed-captioning-line"></i> Hearing assistance</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- trust strip -->
+  <div class="mt-10 glass rounded-2xl px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-4 text-sm opacity-80">
+    <span class="opacity-60">Inclusive by design · WCAG AA · 12 languages</span>
+    <span class="flex items-center gap-6 flex-wrap"><span class="flex items-center gap-2"><i class="ri-leaf-line"></i> Simple words</span><span class="flex items-center gap-2"><i class="ri-customer-service-2-line"></i> Voice ready</span><span class="flex items-center gap-2"><i class="ri-team-line"></i> For classrooms & meetings</span></span>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="max-w-[1280px] mx-auto px-6 py-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 reveal">
+    <h2 class="font-fraunces font-semibold text-[36px] md:text-[48px] leading-none">Everything for<br><span class="gradient-text">flawless communication.</span></h2>
+    <p class="max-w-[460px] opacity-65 font-inter">Seven powerful modes. One beautiful coach that adapts to you — if you don't get it, Univo makes it even simpler, automatically.</p>
+  </div>
+
+  <div class="grid md:grid-cols-12 gap-4 mt-8">
+    <!-- 1 Simplify -->
+    <div class="md:col-span-7 glass rounded-[24px] p-6 md:p-7 card-hover reveal">
+      <div class="w-11 h-11 rounded-xl bg-[#8B7CFF] grid place-items-center text-white"><i class="ri-sparkling-line text-xl"></i></div>
+      <div class="text-xs tracking-widest uppercase opacity-50 mt-4 font-semibold">01 — Most loved</div>
+      <h3 class="text-[22px] font-bold mt-1">Translate complex → baby-simple</h3>
+      <p class="opacity-70 mt-2 font-inter">Paste any jargon, legal, academic or technical sentence. Univo rewrites it so even a child gets it — without losing meaning.</p>
+      <div class="mt-4 bg-white text-[#0B0F1F] rounded-2xl p-4 flex items-center justify-between gap-4">
+        <div><div class="text-xs opacity-50 uppercase tracking-widest font-semibold">Before</div><div class="font-medium line-through decoration-red-400">Utilize ubiquitous methodologies</div></div>
+        <span class="text-xl">→</span>
+        <div><div class="text-xs opacity-50 uppercase tracking-widest font-semibold">After</div><div class="font-bold text-[#6D5CFF]">Use simple methods found everywhere</div></div>
+      </div>
+      <button data-mode="simplify" class="tryBtn mt-4 bg-white text-black rounded-full px-5 py-2.5 text-sm font-bold">Try Simplify →</button>
+    </div>
+
+    <!-- 2 Points -->
+    <div class="md:col-span-5 bg-white text-[#0B0F1F] rounded-[24px] p-6 md:p-7 card-hover reveal" style="transition-delay:.06s">
+      <div class="w-11 h-11 rounded-xl bg-black text-white grid place-items-center"><i class="ri-list-radio"></i></div>
+      <h3 class="text-[22px] font-bold mt-4">Points maker</h3>
+      <p class="opacity-60 mt-2 font-inter">Long speech → 5 crisp bullets you can glance at on the go. Perfect for revision, meetings, and stage fear.</p>
+      <div class="mt-4 bg-[#F4F3FF] rounded-2xl p-4 text-sm leading-relaxed">
+        <div class="font-semibold">Univo output:</div>
+        <ul class="list-disc ml-5 mt-1 opacity-80"><li>Main idea in 8 words</li><li>3 supporting points</li><li>One-line takeaway</li></ul>
+      </div>
+      <button data-mode="points" class="tryBtn mt-4 bg-black text-white rounded-full px-5 py-2.5 text-sm font-bold">Make points →</button>
+    </div>
+
+    <!-- 3 Hearing -->
+    <div id="access" class="md:col-span-5 glass rounded-[24px] p-6 md:p-7 card-hover reveal">
+      <div class="w-11 h-11 rounded-xl bg-emerald-400 grid place-items-center text-black"><i class="ri-hearing-line"></i></div>
+      <div class="text-xs tracking-widest uppercase opacity-50 mt-4 font-semibold">03 — Hearing assistance</div>
+      <h3 class="text-[22px] font-bold mt-1">Speech → Text · Live captions · Summaries</h3>
+      <p class="opacity-70 mt-2 font-inter">Speak, and Univo captions live, converts to text, and auto-generates a meeting summary with action items.</p>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs font-semibold">
+        <span class="bg-white/10 rounded-xl py-3 border border-white/10"><i class="ri-mic-line block text-lg mb-1"></i>STT</span>
+        <span class="bg-white/10 rounded-xl py-3 border border-white/10"><i class="ri-closed-captioning-line block text-lg mb-1"></i>Captions</span>
+        <span class="bg-white/10 rounded-xl py-3 border border-white/10"><i class="ri-article-line block text-lg mb-1"></i>Summary</span>
+      </div>
+      <button data-mode="meeting" class="tryBtn mt-4 bg-white text-black rounded-full px-5 py-2.5 text-sm font-bold">Try hearing mode →</button>
+    </div>
+
+    <!-- 4 Voice -->
+    <div class="md:col-span-7 rounded-[24px] p-6 md:p-7 card-hover reveal text-white" style="background:linear-gradient(135deg,#0F1220 0%, #1E1B4B 55%, #2A1450 100%); border:1px solid rgba(255,255,255,.08); transition-delay:.06s">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="w-11 h-11 rounded-xl bg-white text-black grid place-items-center"><i class="ri-voiceprint-line"></i></div>
+          <h3 class="text-[22px] font-bold mt-4">AI Voice assistant</h3>
+          <p class="opacity-70 mt-2 font-inter max-w-[420px]">“Explain this document to a 10-year-old” — plus read it aloud. Adjust speed, voice, and simplicity. Perfect for learning & accessibility.</p>
+        </div>
+        <span class="hidden md:inline bg-white/10 border border-white/10 rounded-full px-3 py-1 text-xs">ODL · TTS · STT</span>
+      </div>
+      <div class="mt-5 bg-white rounded-2xl p-3 flex items-center gap-3 text-[#0B0F1F]">
+        <button id="voiceDemo" class="w-10 h-10 rounded-full bg-black text-white grid place-items-center"><i class="ri-play-fill"></i></button>
+        <div class="flex-1"><div class="text-sm font-semibold">“Tell important points and read them to me”</div><div class="text-xs opacity-60">Voice: Aria · Speed 1x · Language: your default</div></div>
+        <span class="text-xs font-bold bg-[#8B7CFF] text-white px-3 py-1 rounded-full">NEW</span>
+      </div>
+      <button data-mode="explain10" class="tryBtn mt-4 bg-white text-black rounded-full px-5 py-2.5 text-sm font-bold">Try voice explain →</button>
+    </div>
+
+    <!-- 5 Adaptive + 6 Translate + 7 Accounts -->
+    <div class="md:col-span-4 glass rounded-[24px] p-6 card-hover reveal">
+      <div class="w-11 h-11 rounded-xl bg-[#FF7AC1] grid place-items-center text-white"><i class="ri-brain-line"></i></div>
+      <h3 class="font-bold text-[18px] mt-4">Adaptive simplification</h3>
+      <p class="opacity-70 text-sm mt-2 font-inter">If you say “I don't get it”, Univo detects confusion and re-explains even simpler — with analogy + example. No shame, just clarity.</p>
+      <div class="mt-4 text-xs bg-white/5 border border-white/10 rounded-xl p-3">User: “huh?” → Univo: “Think of it like… 🧒”</div>
+    </div>
+    <div class="md:col-span-4 bg-[#FFC36A] text-[#1A1200] rounded-[24px] p-6 card-hover reveal" style="transition-delay:.06s">
+      <div class="w-11 h-11 rounded-xl bg-black text-white grid place-items-center"><i class="ri-translate-2"></i></div>
+      <h3 class="font-bold text-[18px] mt-4">Language translation</h3>
+      <p class="opacity-70 text-sm mt-2">Set your default language once — Univo translates speech, paragraphs, and chats instantly. Speak flawlessly in their language.</p>
+      <div class="mt-4 flex flex-wrap gap-2 text-xs font-bold"><span class="bg-black text-white px-3 py-1 rounded-full">EN → HI</span><span class="bg-white px-3 py-1 rounded-full">FR → EN</span><span class="bg-black text-white px-3 py-1 rounded-full">ES → JA</span></div>
+    </div>
+    <div class="md:col-span-4 glass rounded-[24px] p-6 card-hover reveal" style="transition-delay:.12s">
+      <div class="w-11 h-11 rounded-xl bg-white text-black grid place-items-center"><i class="ri-account-circle-line"></i></div>
+      <h3 class="font-bold text-[18px] mt-4">Your space, personalised</h3>
+      <p class="opacity-70 text-sm mt-2 font-inter">Accounts, saved chats, history search & personalisation. Your coach learns your level and style over time.</p>
+      <button class="openAuth mt-4 bg-white text-black rounded-full px-5 py-2 text-sm font-bold">Create account →</button>
+    </div>
+  </div>
+</section>
+
+<!-- HOW -->
+<section id="how" class="max-w-[1280px] mx-auto px-6 py-8">
+  <div class="glass rounded-[28px] p-6 md:p-10 reveal">
+    <div class="grid lg:grid-cols-3 gap-8">
+      <div>
+        <div class="text-xs tracking-[0.18em] uppercase opacity-50 font-semibold">How it works</div>
+        <h3 class="font-fraunces text-[32px] font-semibold leading-none mt-3">From messy to<br><span class="gradient-text">masterful</span> in 3 taps.</h3>
+        <button id="howStart" class="mt-6 bg-white text-black rounded-full px-6 py-3 font-bold">Open Unipie →</button>
+      </div>
+      <div class="lg:col-span-2 grid md:grid-cols-3 gap-6">
+        <div class="bg-white text-[#0B0F1F] rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-[#8B7CFF] text-white grid place-items-center font-bold">1</div><div class="font-bold mt-4">Speak or paste</div><p class="text-sm opacity-60 mt-1">Drop a paragraph, upload a doc, or just talk. Live captions appear instantly.</p></div>
+        <div class="bg-white text-[#0B0F1F] rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-black text-white grid place-items-center font-bold">2</div><div class="font-bold mt-4">Pick your goal</div><p class="text-sm opacity-60 mt-1">Simplify · Points · Summarise · Explain to 10 · Translate</p></div>
+        <div class="bg-white text-[#0B0F1F] rounded-2xl p-5"><div class="w-10 h-10 rounded-xl bg-emerald-500 text-white grid place-items-center font-bold">3</div><div class="font-bold mt-4">Speak flawlessly</div><p class="text-sm opacity-60 mt-1">Get baby-simple text + voice + translation. If stuck, we simplify again.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="max-w-[1280px] mx-auto px-6 pb-10">
+  <div class="rounded-[28px] p-8 md:p-10 text-center reveal" style="background:linear-gradient(135deg,#8B7CFF 0%, #FF7AC1 55%, #FFB84C 100%)">
+    <h3 class="font-fraunces text-[34px] md:text-[44px] font-bold text-[#0B0F1F] leading-none">Ready to be understood<br>the first time?</h3>
+    <p class="text-[#0B0F1F]/70 mt-3 max-w-[560px] mx-auto font-inter">Join Univo. Perfect speaking skills, inclusive life — in your language, at your pace.</p>
+    <div class="flex flex-wrap justify-center gap-3 mt-6">
+      <button class="openAuth bg-[#0B0F1F] text-white rounded-full px-7 py-3 font-bold">Create free account</button>
+      <button id="ctaCoach" class="bg-white text-[#0B0F1F] rounded-full px-7 py-3 font-bold">Open coach without account →</button>
+    </div>
+    <div class="text-xs text-[#0B0F1F]/60 mt-3">No credit card · Works with Gemini API · Your data stays yours</div>
+  </div>
+</section>
+
+<footer class="max-w-[1280px] mx-auto px-6 pb-10 opacity-60 text-sm flex flex-wrap justify-between gap-4 border-t border-white/5 pt-6">
+  <span>© 2026 Univo — Inclusive Communication & Life</span>
+  <span class="flex gap-4"><a href="#">Privacy</a><a href="#">Accessibility</a><a href="#">Contact</a></span>
+</footer>
+
+<!-- Auth Modal -->
+<div id="authModal" class="fixed inset-0 z-[80] hidden">
+  <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+  <div class="relative max-w-[480px] mx-auto mt-[6vh] bg-[#0F1220] border border-white/10 rounded-[24px] p-6 md:p-7 shadow-2xl">
+    <button id="closeAuth" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 grid place-items-center"><i class="ri-close-line"></i></button>
+    <div class="w-10 h-10 rounded-xl grid place-items-center font-black text-white" style="background:linear-gradient(135deg,#8B7CFF,#FF7AC1)">U</div>
+    <h3 id="authTitle" class="text-[22px] font-bold mt-3">Welcome to Univo</h3>
+    <p class="opacity-60 text-sm font-inter">Create an account to save chats, set your default language, and personalise your coach.</p>
+
+    <div class="flex gap-2 mt-5 p-1 bg-white/5 rounded-full w-fit">
+      <button id="tabLogin" class="px-5 py-2 rounded-full text-sm font-semibold bg-white text-black">Log in</button>
+      <button id="tabRegister" class="px-5 py-2 rounded-full text-sm font-semibold opacity-60">Sign up</button>
+    </div>
+
+    <form id="authForm" class="mt-5 grid gap-3">
+      <input id="authName" placeholder="Your name" class="hidden bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none">
+      <input id="authEmail" type="email" placeholder="Email" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none">
+      <input id="authPass" type="password" placeholder="Password (min 6)" required class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none">
+      <select id="authLang" class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none">
+        <option value="en" class="text-black">English — default</option><option value="es" class="text-black">Español</option><option value="fr" class="text-black">Français</option><option value="hi" class="text-black">हिन्दी</option><option value="de" class="text-black">Deutsch</option><option value="ar" class="text-black">العربية</option><option value="ja" class="text-black">日本語</option>
+      </select>
+      <button class="bg-white text-black rounded-full py-3 font-bold mt-1">Continue →</button>
+      <div id="authMsg" class="text-sm text-center min-h-[1.25rem]"></div>
+    </form>
+    <div class="text-xs opacity-50 text-center mt-3">MVP: accounts stored on server (in-memory). Add a database for production.</div>
+  </div>
+</div>
+
+<!-- Chat Coach Drawer -->
+<div id="coachDrawer" class="fixed inset-0 z-[70] hidden">
+  <div id="coachBackdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+  <div class="absolute right-0 top-0 h-full w-full max-w-[520px] bg-[#0B0F1F] border-l border-white/10 flex flex-col shadow-2xl">
+    <div class="p-4 border-b border-white/10 flex items-center justify-between">
+      <div class="flex items-center gap-3"><span class="w-9 h-9 rounded-xl grid place-items-center font-black text-white" style="background:linear-gradient(135deg,#8B7CFF,#FF7AC1)">U</span><div><div class="font-bold leading-none">Unipie <span class="opacity-50 font-normal">by Univo</span></div><div class="text-xs opacity-60 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span id="coachStatus">Ready · <span id="coachLangLabel">English</span></span></div></div></div>
+      <div class="flex items-center gap-2">
+        <select id="coachLang" class="bg-white/5 border border-white/10 rounded-full px-3 py-1.5 text-xs"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="hi">हिन्दी</option><option value="de">Deutsch</option><option value="ar">العربية</option><option value="ja">日本語</option></select>
+        <button id="closeCoach" class="w-9 h-9 rounded-full bg-white/5 grid place-items-center"><i class="ri-close-line"></i></button>
+      </div>
+    </div>
+
+    <div class="px-3 py-3 flex gap-2 flex-wrap border-b border-white/5 bg-white/[0.02]">
+      <button data-cmode="simplify" class="cmode bg-[#8B7CFF] text-white px-3 py-1.5 rounded-full text-xs font-bold">Simplify</button>
+      <button data-cmode="points" class="cmode bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold">Points</button>
+      <button data-cmode="meeting" class="cmode bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold">Meeting summary</button>
+      <button data-cmode="explain10" class="cmode bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold">Explain to 10</button>
+      <button data-cmode="translate" class="cmode bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold">Translate</button>
+      <button data-cmode="general" class="cmode bg-white/5 border border-white/10 px-3 py-1.5 rounded-full text-xs font-bold">Chat</button>
+    </div>
+
+    <div class="px-3 py-2 flex gap-2 border-b border-white/5">
+      <button id="micBtn" class="flex-1 bg-white text-black rounded-full py-2.5 text-sm font-bold flex items-center justify-center gap-2"><i class="ri-mic-line"></i> Hold to speak</button>
+      <button id="captionBtn" class="px-4 rounded-full bg-white/5 border border-white/10 text-sm"><i class="ri-closed-captioning-line"></i> Captions</button>
+      <button id="speakBtn" class="px-4 rounded-full bg-white/5 border border-white/10 text-sm"><i class="ri-volume-up-line"></i> Speak</button>
+    </div>
+
+    <div id="liveCaption" class="hidden mx-3 mt-2 bg-white text-black rounded-xl p-3 text-sm">Live caption will appear here…</div>
+
+    <!-- History -->
+    <div class="px-3 py-2.5 border-b border-white/5 bg-[#0F1220]/40">
+      <div class="flex items-center justify-between">
+        <button id="historyToggle" class="text-xs font-bold flex items-center gap-2 opacity-80 hover:opacity-100"><i class="ri-history-line"></i> Your chats <span id="historyCount" class="bg-white/10 px-2 py-0.5 rounded-full text-[10px]">0</span></button>
+        <div class="flex gap-1.5">
+          <button id="newChatBtn" class="text-xs bg-white text-black px-3 py-1.5 rounded-full font-bold">+ New chat</button>
+        </div>
+      </div>
+      <div id="historyList" class="mt-2 space-y-1 max-h-[160px] overflow-auto"></div>
+      <div id="historyEmpty" class="text-xs opacity-50 mt-2">Sign in to see history. Guest chats are not saved.</div>
+    </div>
+
+    <div id="chatLog" class="flex-1 overflow-auto p-4 space-y-3">
+      <div class="bg-white/5 border border-white/10 rounded-2xl p-3 text-sm leading-relaxed">
+        <div class="font-bold">Hi, I'm Unipie 👋</div>
+        <div class="opacity-70">I'm your inclusive communication coach by Univo. Paste anything confusing, or tap a mode above. Try: <span class="underline cursor-pointer demoText">“Explain quantum computing to a 10-year-old and tell important points”</span> — I’ll simplify, make points, and can read it aloud in your language. If you don’t get it, just say “simpler please”.</div>
+      </div>
+    </div>
+
+    <div class="p-3 border-t border-white/10">
+      <div class="flex gap-2">
+        <textarea id="chatInput" rows="2" placeholder="Type or paste… (Shift+Enter for newline)" class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-4 py-3 text-sm outline-none resize-none"></textarea>
+        <button id="sendBtn" class="w-12 h-12 rounded-full bg-white text-black grid place-items-center shrink-0"><i class="ri-send-plane-fill"></i></button>
+      </div>
+      <div class="flex items-center justify-between mt-2 text-xs opacity-60">
+        <label class="flex items-center gap-2 cursor-pointer"><input id="autoSpeak" type="checkbox"> Auto-voice reply</label>
+        <span id="authHint" class="opacity-70">Sign in to save history</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
